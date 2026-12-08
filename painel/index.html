@@ -46,6 +46,8 @@ td:first-child,th:first-child{text-align:left}
     <h1>Painel da VSL</h1>
     <div>
       <select id="horas"><option value="1">Última hora</option><option value="24" selected>Últimas 24 h</option><option value="72">3 dias</option><option value="168">7 dias</option><option value="720">30 dias</option></select>
+      <select id="versao" aria-label="Versão do vídeo"></select>
+      <select id="anuncio" aria-label="Anúncio"><option value="">Todos os anúncios</option></select>
       <label><input type="checkbox" id="testes"> incluir testes</label>
       <button id="sair" type="button">Sair</button>
     </div>
@@ -72,6 +74,20 @@ td:first-child,th:first-child{text-align:left}
   var C = window.CFG, $ = function (i) { return document.getElementById(i); };
   var codigo = "", relogio;
   try { codigo = localStorage.getItem("painel_codigo") || ""; } catch (e) {}
+  // cada versão da VSL tem sua duração, seu botão e seus trechos
+  var VERSOES = {
+    "vsl3b": { nome: "VSL longa (16 min)", fim: 975, botao: 754, marcas: [165, 250, 392, 471, 613, 697, 759, 839, 913] },
+    "vsl-curta": { nome: "VSL curta (10 min)", fim: 615, botao: 499, marcas: [98, 180, 261, 316, 401, 484, 510, 542, 593] }
+  };
+  var versao = C.video.versao, anuncio = "";
+  function V() { return VERSOES[versao] || { nome: versao, fim: 975, botao: C.botaoNoSegundo, marcas: C.marcas }; }
+  function opcoes(id, lista, atual, nome, vazio) {
+    var el = $(id);
+    if (document.activeElement === el) return;
+    if (atual && lista.indexOf(atual) < 0) lista = lista.concat(atual);
+    el.innerHTML = (vazio ? '<option value="">' + vazio + "</option>" : "") + lista.map(function (v) { return '<option value="' + esc(v) + '">' + esc(nome(v)) + "</option>"; }).join("");
+    el.value = atual;
+  }
   var CAPS = ["depoimentos", "história", "virada", "método", "demonstração", "treinamento", "oferta", "dúvidas", "fechamento"];
 
   function esc(x) { return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
@@ -84,11 +100,12 @@ td:first-child,th:first-child{text-align:left}
   }
   function trecho(s) {
     var nome = "começo";
-    C.marcas.forEach(function (m, i) { if (s >= m) nome = CAPS[i] || nome; });
+    V().marcas.forEach(function (m, i) { if (s >= m) nome = CAPS[i] || nome; });
     return nome;
   }
 
   function curva(c, play) {
+    c = c.filter(function (d) { return d.s <= V().fim; });   // o gráfico termina onde o vídeo termina
     if (!play) { $("curva").innerHTML = "<small>Ninguém deu play neste período.</small>"; $("furo").textContent = $("dica").textContent = ""; return; }
     var W = $("curva").clientWidth || 800, H = 220, e = 36, b = 22, t = 8, fim = c[c.length - 1].s;
     var x = function (s) { return e + (W - e - 8) * s / fim; }, y = function (p) { return t + (H - t - b) * (1 - p / 100); };
@@ -97,7 +114,7 @@ td:first-child,th:first-child{text-align:left}
     var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Retenção do vídeo">';
     [0, 25, 50, 75, 100].forEach(function (p) { svg += '<line x1="' + e + '" x2="' + (W - 8) + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="var(--linha)"/><text x="0" y="' + (y(p) + 4) + '">' + p + "%</text>"; });
     for (var s = 0; s <= fim; s += 180) svg += '<text x="' + x(s) + '" y="' + (H - 6) + '" text-anchor="middle">' + mmss(s) + "</text>";
-    [[C.botaoNoSegundo, "botão"]].forEach(function (m) { svg += '<line x1="' + x(m[0]) + '" x2="' + x(m[0]) + '" y1="' + t + '" y2="' + (H - b) + '" stroke="var(--fraca)" stroke-dasharray="4 4"/><text x="' + (x(m[0]) + 4) + '" y="' + (t + 12) + '">' + m[1] + "</text>"; });
+    [[V().botao, "botão"]].forEach(function (m) { svg += '<line x1="' + x(m[0]) + '" x2="' + x(m[0]) + '" y1="' + t + '" y2="' + (H - b) + '" stroke="var(--fraca)" stroke-dasharray="4 4"/><text x="' + (x(m[0]) + 4) + '" y="' + (t + 12) + '">' + m[1] + "</text>"; });
     svg += '<path d="' + linha + "L" + x(fim) + " " + y(0) + "L" + e + " " + y(0) + 'Z" fill="var(--serie)" opacity=".1"/><path d="' + linha + '" fill="none" stroke="var(--serie)" stroke-width="2"/>';
     svg += '<line id="mira" y1="' + t + '" y2="' + (H - b) + '" stroke="var(--tinta)" opacity="0"/></svg>';
     $("curva").innerHTML = svg;
@@ -116,6 +133,8 @@ td:first-child,th:first-child{text-align:left}
 
   function mostrar(d) {
     var p = d.periodo, h = d.hora;
+    opcoes("versao", d.versoes || [], versao, function (v) { return (VERSOES[v] || { nome: v }).nome; });
+    opcoes("anuncio", d.anuncios || [], anuncio, function (a) { return a === "-" ? "sem anúncio" : a; }, "Todos os anúncios");
     cartoes("agora", [["Assistindo agora", d.agora.assistindo], ["Na página agora", d.agora.na_pagina], ["Visitas na última hora", h.visitas, h.play + " deram play"], ["Tempo médio na última hora", mmss(h.media)]]);
     cartoes("resumo", [["Visitas no período", p.visitas], ["Deram play", p.play, pct(p.play, p.visitas) + " das visitas"], ["Tempo médio assistido", mmss(p.media), "metade passou de " + mmss(p.mediana)], ["Clicaram para comprar", p.comprar + p.desconto, p.desconto + " no desconto"]]);
     curva(d.curva, p.play);
@@ -123,7 +142,7 @@ td:first-child,th:first-child{text-align:left}
       return '<div class="f"><span>' + x[0] + '</span><span><i style="width:' + (p.visitas ? 100 * x[1] / p.visitas : 0) + '%"></i></span><em>' + x[1] + " · " + pct(x[1], p.visitas) + "</em></div>";
     }).join("");
     tabela("origem", ["Campanha", "Anúncio", "Visitas", "Play", "Tempo médio", "Viu botão", "Cliques"], d.origem.map(function (o) { return [o.campanha, o.anuncio, o.visitas, pct(o.play, o.visitas), mmss(o.media), o.botao, o.cliques]; }));
-    tabela("ultimas", ["Quando", "Origem", "Aparelho", "Assistiu até", "Viu botão", "Clicou", "Voltou"], d.ultimas.map(function (u) { return [new Date(u.criado).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }), u.origem, u.aparelho, u.play ? mmss(u.seg_max) : "sem play", u.botao ? "sim" : "-", u.clicou ? "sim" : "-", u.voltou ? "sim" : "-"]; }));
+    tabela("ultimas", ["Quando", "Origem", "Aparelho", "Assistiu até", "Viu botão", "Clicou", "Voltou", "Código (cruzar venda)"], d.ultimas.map(function (u) { return [new Date(u.criado).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }), u.origem, u.aparelho, u.play ? mmss(u.seg_max) : "sem play", u.botao ? "sim" : "-", u.clicou ? "sim" : "-", u.voltou ? "sim" : "-", u.clicou && u.mlid ? u.mlid : "-"]; }));
     tabela("aparelhos", ["Aparelho", "Visitas", "Play"], d.aparelhos.map(function (a) { return [a.nome, a.visitas, pct(a.play, a.visitas)]; }));
     tabela("eventos", ["Ação", "Pessoas"], d.eventos.map(function (e) { return [e.nome, e.pessoas]; }));
     $("atualizado").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR") + " · atualiza sozinho a cada 15 s";
@@ -133,7 +152,7 @@ td:first-child,th:first-child{text-align:left}
     if (!C.supabaseUrl) { $("erro").textContent = "O banco ainda não foi ligado."; return; }
     var cab = { apikey: C.supabaseChave, "Content-Type": "application/json" };
     if (C.supabaseChave.indexOf("eyJ") === 0) cab.Authorization = "Bearer " + C.supabaseChave;
-    fetch(C.supabaseUrl + "/rest/v1/rpc/painel", { method: "POST", headers: cab, body: JSON.stringify({ codigo: codigo, horas: +$("horas").value, testes: $("testes").checked }) })
+    fetch(C.supabaseUrl + "/rest/v1/rpc/painel", { method: "POST", headers: cab, body: JSON.stringify({ codigo: codigo, horas: +$("horas").value, testes: $("testes").checked, versao_f: versao, anuncio_f: anuncio || null }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || r.status); return j; }); })
       .then(function (d) {
         try { localStorage.setItem("painel_codigo", codigo); } catch (e) {}
@@ -149,6 +168,8 @@ td:first-child,th:first-child{text-align:left}
 
   $("entrar").onsubmit = function (e) { e.preventDefault(); codigo = $("codigo").value.trim(); $("codigo").value = ""; $("erro").textContent = ""; ligar(); };
   $("horas").onchange = $("testes").onchange = buscar;
+  $("versao").onchange = function () { versao = this.value; anuncio = ""; this.blur(); buscar(); };
+  $("anuncio").onchange = function () { anuncio = this.value; this.blur(); buscar(); };
   $("sair").onclick = sair;
   if (codigo) ligar();
 })();

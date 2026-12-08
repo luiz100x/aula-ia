@@ -148,7 +148,8 @@
     var e = video(), levar = fila_painel.splice(0, 80);
     var p = { v: vid, pagina: pagina, visivel: !document.hidden, tocando: e.tocando && !document.hidden,
       seg_max: e.max, seg_atual: e.atual, seg_assistidos: assistidos, aparelho: aparelho, navegador: navegador,
-      versao: C.video.versao, interno: interno, eventos: levar };
+      versao: C.video.versao, interno: interno, eventos: levar,
+      mlid: new URLSearchParams(location.search).get("mlid") };   // a Metrito põe no endereço: serve para cruzar com a venda
     ["utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term"].forEach(function (k) { p[k] = params.get(k); });
     var cab = { apikey: C.supabaseChave, "Content-Type": "application/json" };
     if (C.supabaseChave.indexOf("eyJ") === 0) cab.Authorization = "Bearer " + C.supabaseChave;
