@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Espera! Seu desconto está aqui</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/estilo.css">
+<style>
+.topo{background:#15923c;text-transform:uppercase;letter-spacing:.4px}
+.coluna{padding-top:18px}
+.coluna h1{margin:0 auto}
+.coluna .sub{margin:10px auto 0}
+.oferta{position:relative;margin:26px 0 16px;padding:24px 16px 18px;border:2px solid #22b14c;border-radius:20px;background:linear-gradient(#f1fbf3,#fff);box-shadow:0 14px 34px rgba(22,163,66,.16)}
+.selo{position:absolute;top:-13px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#16181d;color:#fff;border-radius:999px;padding:6px 14px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.antes{display:flex;justify-content:center;gap:18px;color:#8a8f96;font-size:13px}
+.antes s{font-weight:700}
+.agora{margin-top:10px;font-size:13px;font-weight:700;color:#16181d;text-transform:uppercase}
+.valor{display:block;color:#15923c;font-weight:800;font-size:46px;line-height:1.08;white-space:nowrap}
+.valor small{font-size:20px}
+.avista{font-size:14px;color:#4b5058}
+.economia{display:inline-block;margin:10px 0 16px;background:#dff3e4;color:#0f7a31;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:800}
+.leva{list-style:none;display:inline-block;margin:4px auto 0;text-align:left}
+.leva li{position:relative;padding:3px 0 3px 22px;font-size:13px;line-height:1.35}
+.leva li:before{content:"✓";position:absolute;left:0;color:#15923c;font-weight:800}
+.historia{margin:20px auto 0;max-width:390px;font-size:15px;line-height:1.5;color:#333}
+.garantia{margin:20px 0 16px;padding:12px 14px;border:1.5px dashed #b9d8c2;border-radius:12px;font-size:13px;line-height:1.45}
+</style>
+<script src="../assets/config.js"></script>
+<script src="../assets/base.js" data-pagina="voltar"></script>
+</head>
+<body>
+<div class="topo" id="topo">Condição exclusiva liberada para você</div>
+<main class="coluna">
+  <h1 id="titulo">Espera! Você acabou de liberar um <mark style="text-transform:uppercase">super desconto</mark></h1>
+  <p class="sub" id="sub"><strong>Agora é a sua chance de mudar de vida.</strong></p>
+
+  <div class="oferta">
+    <span class="selo" id="selo">Só para você</span>
+    <p class="antes" id="de"><span>De <s>R$ 499</s></span><span>No vídeo <s>R$ 199</s></span></p>
+    <p class="agora">Você entra hoje por</p>
+    <strong class="valor" id="por"><small>12x de</small> R$ 15,42</strong>
+    <p class="avista" id="forma">ou R$ 149 à vista no Pix</p>
+    <span class="economia" id="economia">R$ 50 a menos que o preço do vídeo</span>
+    <a class="cta" id="comprar" href="#"><span id="rotulo">Quero meu desconto agora</span><b>→</b></a>
+    <p class="mini" style="margin-top:14px">O treinamento é o mesmo.<br>O preço mudou apenas para você.</p>
+  </div>
+
+  <ul class="leva">
+    <li>Afiliado do zero, passo a passo, pelo celular</li>
+    <li>A Central de I.A fazendo imagem, narração e vídeo</li>
+    <li>Como vender sem precisar aparecer</li>
+  </ul>
+
+  <p class="historia">Eu era office boy e ganhava cerca de R$ 800 por mês. <strong>A virada começou quando aprendi a colocar a I.A para trabalhar comigo.</strong> Agora é a sua vez de aprender.</p>
+
+  <p class="garantia"><strong>7 dias para decidir com calma.</strong> Entre, veja por dentro e, se não for para você, peça o reembolso.</p>
+
+  <a class="cta" id="comprar2" href="#"><span id="rotulo2">Sim, quero entrar por R$ 149</span><b>→</b></a>
+  <p class="mini" style="margin-top:14px">Resultados variam e dependem de você aplicar.</p>
+  <a class="recusa" id="voltar" href="../">Não quero o desconto, voltar para o vídeo</a>
+</main>
+<div class="respiro"></div>
+<footer class="rodape">
+  <p>Luiz Gabriel. Todos os direitos reservados.</p>
+  <a href="../termos/">Termos, Privacidade e Aviso</a>
+</footer>
+<script>
+(function () {
+  var C = window.CFG, $ = function (i) { return document.getElementById(i); };
+  try { sessionStorage.setItem("br_ok", "1"); sessionStorage.removeItem("cko"); } catch (e) {}
+  if (!C.voltaComDesconto) {
+    $("topo").textContent = "Espera! Antes de você sair";
+    $("titulo").innerHTML = "A sua chance de aprender a usar a I.A <mark>continua aqui.</mark>";
+    $("sub").textContent = "O treinamento está disponível para você começar hoje.";
+    $("selo").textContent = "Acesso ao treinamento";
+    $("de").innerHTML = "<span>De <s>R$ 499</s></span>";
+    $("por").innerHTML = "<small>12x de</small> R$ 20,59";
+    $("forma").textContent = "ou R$ 199 à vista no Pix";
+    $("economia").hidden = true;
+    $("rotulo").textContent = "Quero garantir minha vaga";
+    $("rotulo2").textContent = "Sim, quero entrar";
+    $("voltar").textContent = "Voltar para o vídeo";
+  }
+  var destino = C.voltaComDesconto ? C.checkoutVolta : C.checkout;
+  irParaCheckout($("comprar"), destino, "cta_clique_voltar");
+  irParaCheckout($("comprar2"), destino, "cta_clique_voltar");
+  $("voltar").href = comUtm("../");
+  evento("back_redirect_visto");
+})();
+</script>
+</body>
+</html>
