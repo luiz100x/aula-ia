@@ -105,7 +105,7 @@
     [50, 90].forEach(function (m) { if (pct >= m && h.scrollHeight > innerHeight * 1.2) evento("rolou_" + m); });
   }, { passive: true });
 
-  // velocidade real no celular de quem entrou (tag "carregou_em" no Clarity)
+  // velocidade real no celular de quem entrou (Clarity e painel)
   try {
     var lcp = 0;
     new PerformanceObserver(function (l) { var e = l.getEntries(); lcp = e[e.length - 1].startTime; })
@@ -113,7 +113,9 @@
     addEventListener("load", function () {
       setTimeout(function () {
         var s = lcp / 1000;
-        if (s) clarity("set", "carregou_em", s <= 1.5 ? "ate 1,5s" : s <= 2.5 ? "1,5 a 2,5s" : s <= 4 ? "2,5 a 4s" : "mais de 4s");
+        if (!s) return;
+        clarity("set", "carregou_em", s <= 1.5 ? "ate 1,5s" : s <= 2.5 ? "1,5 a 2,5s" : s <= 4 ? "2,5 a 4s" : "mais de 4s");
+        evento(s <= 1.5 ? "carga_ate_1s5" : s <= 2.5 ? "carga_ate_2s5" : s <= 4 ? "carga_ate_4s" : "carga_mais_de_4s");
       }, 800);
     });
   } catch (e) {}

@@ -56,6 +56,12 @@ td:first-child,th:first-child{text-align:left}
   <div class="grade" id="agora"></div>
   <div class="grade" id="resumo"></div>
   <section class="c">
+    <h2>O que mexer agora</h2>
+    <p id="mexer"></p>
+    <p id="carga" style="margin-top:8px"></p>
+    <p><small>Os cortes (60%, 50%, 15%) são um ponto de partida meu, não regra de mercado. Ajustamos com os seus números.</small></p>
+  </section>
+  <section class="c">
     <h2>Onde as pessoas param (% de quem deu play que chegou até ali)</h2>
     <div id="dica"></div>
     <div id="curva"></div>
@@ -131,6 +137,26 @@ td:first-child,th:first-child{text-align:left}
     $("furo").textContent = quedas.length ? "Maiores furos: " + quedas.map(function (q) { return mmss(q.s) + " a " + mmss(q.s + 15) + " (" + trecho(q.s) + ", -" + Math.round(q.q) + " pontos)"; }).join(" · ") + (play < 30 ? ". Poucas pessoas ainda: não decida nada com isso." : "") : "";
   }
 
+  // olha o funil de cima para baixo e aponta só o primeiro furo: mexer em uma coisa por vez
+  function conselho(p, c) {
+    if (!p.visitas) return "Ainda não entrou ninguém neste período.";
+    if (p.play < 100) return "Ainda é cedo: " + p.play + " de 100 pessoas deram play. Não mexa em nada por causa destes números.";
+    if (p.play / p.visitas < 0.6) return "Pouca gente dá play (" + pct(p.play, p.visitas) + "). Mexer primeiro na capa, no título e na velocidade da página.";
+    var um = c.filter(function (d) { return d.s === 60; })[0];
+    if (um && um.n / p.play < 0.5) return "Muita gente sai no 1º minuto (só " + pct(um.n, p.play) + " ficam). Mexer no começo do vídeo, ou conferir se o anúncio promete a mesma coisa.";
+    if (p.botao / p.play < 0.15) return "Poucos chegam ao botão (" + pct(p.botao, p.play) + "). Mexer no meio do vídeo: veja os maiores furos no gráfico.";
+    if (p.botao < 30) return "Só " + p.botao + " pessoas viram o botão. Ainda é cedo para julgar a oferta.";
+    if (p.comprar / p.botao < 0.15) return "Veem o botão e não clicam (" + pct(p.comprar, p.botao) + "). Mexer na oferta: preço, garantia e o que vem junto.";
+    return "A página está passando bem. O próximo lugar a olhar é o checkout: compare os cliques com as vendas na AttractPay.";
+  }
+  function carga(eventos) {
+    var n = {}, total = 0;
+    eventos.forEach(function (e) { if (/^carga_/.test(e.nome)) { n[e.nome] = +e.pessoas; total += +e.pessoas; } });
+    if (!total) return "Velocidade real: ainda sem medida.";
+    var boa = (n.carga_ate_1s5 || 0) + (n.carga_ate_2s5 || 0);
+    return "Velocidade real: " + pct(boa, total) + " abriram em até 2,5 s e " + pct(n.carga_mais_de_4s || 0, total) + " passaram de 4 s (" + total + " medidas).";
+  }
+
   function mostrar(d) {
     var p = d.periodo, h = d.hora;
     opcoes("versao", d.versoes || [], versao, function (v) { return (VERSOES[v] || { nome: v }).nome; });
@@ -138,6 +164,8 @@ td:first-child,th:first-child{text-align:left}
     cartoes("agora", [["Assistindo agora", d.agora.assistindo], ["Na página agora", d.agora.na_pagina], ["Visitas na última hora", h.visitas, h.play + " deram play"], ["Tempo médio na última hora", mmss(h.media)]]);
     cartoes("resumo", [["Visitas no período", p.visitas], ["Deram play", p.play, pct(p.play, p.visitas) + " das visitas"], ["Tempo médio assistido", mmss(p.media), "metade passou de " + mmss(p.mediana)], ["Clicaram para comprar", p.comprar + p.desconto, p.desconto + " no desconto"]]);
     curva(d.curva, p.play);
+    $("mexer").textContent = conselho(p, d.curva);
+    $("carga").textContent = carga(d.eventos);
     $("funil").innerHTML = [["Entrou", p.visitas], ["Deu play", p.play], ["Viu o botão", p.botao], ["Clicou em comprar", p.comprar], ["Apertou voltar", p.voltou], ["Clicou no desconto", p.desconto]].map(function (x) {
       return '<div class="f"><span>' + x[0] + '</span><span><i style="width:' + (p.visitas ? 100 * x[1] / p.visitas : 0) + '%"></i></span><em>' + x[1] + " · " + pct(x[1], p.visitas) + "</em></div>";
     }).join("");
