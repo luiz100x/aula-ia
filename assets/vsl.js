@@ -11,6 +11,9 @@
 
   var salvo = +ler("_pos") || 0, maximo = salvo, ultimoSalvo = 0, travar = false, marcado = {}, ultimoMinuto = 0;
 
+  // o painel pergunta aqui em que ponto a pessoa está
+  window.estadoVideo = function () { return { max: maximo, atual: v.currentTime || 0, tocando: !v.paused && !v.ended }; };
+
   // o vídeo só começa a baixar depois que a página abriu (ou no toque)
   v.preload = "none";
   v.poster = C.video.capa;

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel da VSL</title>
+<style>
+:root{--fundo:#f6f7f5;--cartao:#fff;--tinta:#16181d;--fraca:#666d75;--linha:#e4e7e3;--serie:#178a3c}
+@media (prefers-color-scheme:dark){:root{--fundo:#0f1110;--cartao:#181b19;--tinta:#eef1ee;--fraca:#9aa29d;--linha:#2a2f2b;--serie:#2fa857}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--fundo);color:var(--tinta);font:14px/1.45 system-ui,sans-serif;padding:16px;max-width:900px;margin:0 auto}
+h1{font-size:19px}h2{font-size:15px;margin-bottom:8px}
+.topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+select,input,button{font:inherit;color:inherit;background:var(--cartao);border:1px solid var(--linha);border-radius:8px;padding:8px 10px}
+button{cursor:pointer;font-weight:700}
+.grade{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));margin-bottom:10px}
+.c{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:12px;margin-bottom:10px}
+.grade .c{margin:0}
+.c b{display:block;font-size:28px;line-height:1.15}
+.c span,small{color:var(--fraca);font-size:12px}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}
+svg text{fill:var(--fraca);font-size:11px}
+#dica{min-height:20px;font-weight:700}
+.f{display:grid;grid-template-columns:150px 1fr 92px;gap:8px;align-items:center;margin:5px 0}
+.f i{display:block;height:12px;background:var(--serie);border-radius:0 4px 4px 0;min-width:2px}
+.f em{font-style:normal;text-align:right;color:var(--fraca)}
+.rola{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--linha);font-variant-numeric:tabular-nums}
+th{color:var(--fraca);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<form id="entrar" class="c">
+  <h1>Painel da VSL</h1>
+  <p><small>Digite o código do painel.</small></p>
+  <p style="margin-top:10px"><input id="codigo" type="password" autocomplete="current-password" required> <button>Entrar</button></p>
+  <p id="erro" style="margin-top:8px"></p>
+</form>
+
+<main id="painel" hidden>
+  <div class="topo">
+    <h1>Painel da VSL</h1>
+    <div>
+      <select id="horas"><option value="1">Última hora</option><option value="24" selected>Últimas 24 h</option><option value="72">3 dias</option><option value="168">7 dias</option><option value="720">30 dias</option></select>
+      <label><input type="checkbox" id="testes"> incluir testes</label>
+      <button id="sair" type="button">Sair</button>
+    </div>
+  </div>
+  <p><small id="atualizado"></small></p>
+  <div class="grade" id="agora"></div>
+  <div class="grade" id="resumo"></div>
+  <section class="c">
+    <h2>Onde as pessoas param (% de quem deu play que chegou até ali)</h2>
+    <div id="dica"></div>
+    <div id="curva"></div>
+    <p><small id="furo"></small></p>
+  </section>
+  <section class="c"><h2>Caminho até a compra</h2><div id="funil"></div><p><small>Compra aprovada você confere na AttractPay e na Metrito.</small></p></section>
+  <section class="c"><h2>Por campanha e anúncio</h2><div class="rola" id="origem"></div></section>
+  <section class="c"><h2>Últimas visitas</h2><div class="rola" id="ultimas"></div></section>
+  <section class="c"><h2>Aparelhos</h2><div class="rola" id="aparelhos"></div></section>
+  <section class="c"><h2>Tudo o que fizeram (pessoas)</h2><div class="rola" id="eventos"></div></section>
+</main>
+
+<script src="../assets/config.js"></script>
+<script>
+(function () {
+  var C = window.CFG, $ = function (i) { return document.getElementById(i); };
+  var codigo = "", relogio;
+  try { codigo = localStorage.getItem("painel_codigo") || ""; } catch (e) {}
+  var CAPS = ["depoimentos", "história", "virada", "método", "demonstração", "treinamento", "oferta", "dúvidas", "fechamento"];
+
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function mmss(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+  function pct(a, b) { return b ? Math.round(100 * a / b) + "%" : "-"; }
+  function cartoes(id, l) { $(id).innerHTML = l.map(function (x) { return '<div class="c"><span>' + x[0] + "</span><b>" + x[1] + "</b><span>" + (x[2] || "") + "</span></div>"; }).join(""); }
+  function tabela(id, cab, linhas) {
+    $(id).innerHTML = linhas.length ? "<table><tr>" + cab.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr>" +
+      linhas.map(function (l) { return "<tr>" + l.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>" : "<small>Ainda sem dados neste período.</small>";
+  }
+  function trecho(s) {
+    var nome = "começo";
+    C.marcas.forEach(function (m, i) { if (s >= m) nome = CAPS[i] || nome; });
+    return nome;
+  }
+
+  function curva(c, play) {
+    if (!play) { $("curva").innerHTML = "<small>Ninguém deu play neste período.</small>"; $("furo").textContent = $("dica").textContent = ""; return; }
+    var W = $("curva").clientWidth || 800, H = 220, e = 36, b = 22, t = 8, fim = c[c.length - 1].s;
+    var x = function (s) { return e + (W - e - 8) * s / fim; }, y = function (p) { return t + (H - t - b) * (1 - p / 100); };
+    var pts = c.map(function (d) { return [d.s, 100 * d.n / play]; });
+    var linha = pts.map(function (p, i) { return (i ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1); }).join("");
+    var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Retenção do vídeo">';
+    [0, 25, 50, 75, 100].forEach(function (p) { svg += '<line x1="' + e + '" x2="' + (W - 8) + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="var(--linha)"/><text x="0" y="' + (y(p) + 4) + '">' + p + "%</text>"; });
+    for (var s = 0; s <= fim; s += 180) svg += '<text x="' + x(s) + '" y="' + (H - 6) + '" text-anchor="middle">' + mmss(s) + "</text>";
+    [[C.botaoNoSegundo, "botão"]].forEach(function (m) { svg += '<line x1="' + x(m[0]) + '" x2="' + x(m[0]) + '" y1="' + t + '" y2="' + (H - b) + '" stroke="var(--fraca)" stroke-dasharray="4 4"/><text x="' + (x(m[0]) + 4) + '" y="' + (t + 12) + '">' + m[1] + "</text>"; });
+    svg += '<path d="' + linha + "L" + x(fim) + " " + y(0) + "L" + e + " " + y(0) + 'Z" fill="var(--serie)" opacity=".1"/><path d="' + linha + '" fill="none" stroke="var(--serie)" stroke-width="2"/>';
+    svg += '<line id="mira" y1="' + t + '" y2="' + (H - b) + '" stroke="var(--tinta)" opacity="0"/></svg>';
+    $("curva").innerHTML = svg;
+    var el = $("curva").firstChild;
+    el.onpointermove = el.onpointerdown = function (ev) {
+      var r = el.getBoundingClientRect(), s = ((ev.clientX - r.left) / r.width * W - e) / (W - e - 8) * fim;
+      var i = Math.max(0, Math.min(c.length - 1, Math.round(s / 15))), m = $("mira");
+      m.setAttribute("x1", x(c[i].s)); m.setAttribute("x2", x(c[i].s)); m.setAttribute("opacity", ".4");
+      $("dica").textContent = mmss(c[i].s) + " (" + trecho(c[i].s) + "): " + Math.round(pts[i][1]) + "% · " + c[i].n + " pessoas";
+    };
+    var quedas = [];
+    for (var j = 1; j < c.length; j++) quedas.push({ s: c[j - 1].s, q: pts[j - 1][1] - pts[j][1] });
+    quedas = quedas.filter(function (q) { return q.q > 0; }).sort(function (a, b) { return b.q - a.q; }).slice(0, 3);
+    $("furo").textContent = quedas.length ? "Maiores furos: " + quedas.map(function (q) { return mmss(q.s) + " a " + mmss(q.s + 15) + " (" + trecho(q.s) + ", -" + Math.round(q.q) + " pontos)"; }).join(" · ") + (play < 30 ? ". Poucas pessoas ainda: não decida nada com isso." : "") : "";
+  }
+
+  function mostrar(d) {
+    var p = d.periodo, h = d.hora;
+    cartoes("agora", [["Assistindo agora", d.agora.assistindo], ["Na página agora", d.agora.na_pagina], ["Visitas na última hora", h.visitas, h.play + " deram play"], ["Tempo médio na última hora", mmss(h.media)]]);
+    cartoes("resumo", [["Visitas no período", p.visitas], ["Deram play", p.play, pct(p.play, p.visitas) + " das visitas"], ["Tempo médio assistido", mmss(p.media), "metade passou de " + mmss(p.mediana)], ["Clicaram para comprar", p.comprar + p.desconto, p.desconto + " no desconto"]]);
+    curva(d.curva, p.play);
+    $("funil").innerHTML = [["Entrou", p.visitas], ["Deu play", p.play], ["Viu o botão", p.botao], ["Clicou em comprar", p.comprar], ["Apertou voltar", p.voltou], ["Clicou no desconto", p.desconto]].map(function (x) {
+      return '<div class="f"><span>' + x[0] + '</span><span><i style="width:' + (p.visitas ? 100 * x[1] / p.visitas : 0) + '%"></i></span><em>' + x[1] + " · " + pct(x[1], p.visitas) + "</em></div>";
+    }).join("");
+    tabela("origem", ["Campanha", "Anúncio", "Visitas", "Play", "Tempo médio", "Viu botão", "Cliques"], d.origem.map(function (o) { return [o.campanha, o.anuncio, o.visitas, pct(o.play, o.visitas), mmss(o.media), o.botao, o.cliques]; }));
+    tabela("ultimas", ["Quando", "Origem", "Aparelho", "Assistiu até", "Viu botão", "Clicou", "Voltou"], d.ultimas.map(function (u) { return [new Date(u.criado).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }), u.origem, u.aparelho, u.play ? mmss(u.seg_max) : "sem play", u.botao ? "sim" : "-", u.clicou ? "sim" : "-", u.voltou ? "sim" : "-"]; }));
+    tabela("aparelhos", ["Aparelho", "Visitas", "Play"], d.aparelhos.map(function (a) { return [a.nome, a.visitas, pct(a.play, a.visitas)]; }));
+    tabela("eventos", ["Ação", "Pessoas"], d.eventos.map(function (e) { return [e.nome, e.pessoas]; }));
+    $("atualizado").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR") + " · atualiza sozinho a cada 15 s";
+  }
+
+  function buscar() {
+    if (!C.supabaseUrl) { $("erro").textContent = "O banco ainda não foi ligado."; return; }
+    var cab = { apikey: C.supabaseChave, "Content-Type": "application/json" };
+    if (C.supabaseChave.indexOf("eyJ") === 0) cab.Authorization = "Bearer " + C.supabaseChave;
+    fetch(C.supabaseUrl + "/rest/v1/rpc/painel", { method: "POST", headers: cab, body: JSON.stringify({ codigo: codigo, horas: +$("horas").value, testes: $("testes").checked }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || r.status); return j; }); })
+      .then(function (d) {
+        try { localStorage.setItem("painel_codigo", codigo); } catch (e) {}
+        $("entrar").hidden = true; $("painel").hidden = false; mostrar(d);
+      })
+      .catch(function (e) {
+        if (/codigo errado/.test(e.message)) { sair(); $("erro").textContent = "Código errado."; }
+        else { $("erro").textContent = $("atualizado").textContent = "Não consegui ler o banco: " + e.message; }
+      });
+  }
+  function ligar() { buscar(); clearInterval(relogio); relogio = setInterval(function () { if (!document.hidden) buscar(); }, 15000); }
+  function sair() { clearInterval(relogio); codigo = ""; try { localStorage.removeItem("painel_codigo"); } catch (e) {} $("entrar").hidden = false; $("painel").hidden = true; }
+
+  $("entrar").onsubmit = function (e) { e.preventDefault(); codigo = $("codigo").value.trim(); $("codigo").value = ""; $("erro").textContent = ""; ligar(); };
+  $("horas").onchange = $("testes").onchange = buscar;
+  $("sair").onclick = sair;
+  if (codigo) ligar();
+})();
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@
 
   // --- UTM: guarda a que chegou e repassa para tudo (Metrito lê no checkout) ---
   var params = new URLSearchParams(location.search);
-  ["preview", "t"].forEach(function (k) { params.delete(k); });
+  ["preview", "t", "eu"].forEach(function (k) { params.delete(k); });
   try {
     if (params.toString()) sessionStorage.setItem("utm", params.toString());
     else params = new URLSearchParams(sessionStorage.getItem("utm") || "");
@@ -71,13 +71,18 @@
   clarity("set", "funil", "vsl-afilia");
 
   // --- evento: aparece no Clarity (filtro "Eventos personalizados"). Uma vez por visita ---
-  var feitos = {};
+  var feitos = {}, fila_painel = [];
+  function video() {
+    var e = window.estadoVideo ? window.estadoVideo() : { max: 0, atual: 0, tocando: false };
+    return { max: Math.floor(e.max), atual: Math.floor(e.atual), tocando: e.tocando };
+  }
   window.evento = function (nome) {
     if (feitos[nome]) return;
     feitos[nome] = 1;
     clarity("event", nome);
     (window.__eventos = window.__eventos || []).push(nome);
     if (local) console.log("[evento]", nome);
+    fila_painel.push({ n: nome, s: video().max });
   };
 
   // evento também no pixel (serve para público de remarketing; a campanha segue otimizando só compra)
@@ -122,12 +127,54 @@
     if (a.id === "zap") evento("clique_whatsapp");
   }, true);
 
+  // --- PAINEL PRÓPRIO (Supabase): quem está agora, até onde assistiu, o que fez. Sem nome, e-mail ou IP. ---
+  function guardar(onde, k, v) { try { if (v === undefined) return onde.getItem(k); onde.setItem(k, v); } catch (e) {} return null; }
+  var vid, interno = false, assistidos = 0;
+  try {
+    vid = guardar(sessionStorage, "vid") || (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+    guardar(sessionStorage, "vid", vid);
+    assistidos = +guardar(sessionStorage, "vistos") || 0;
+    // abrir uma vez com ?eu=1 marca este aparelho como "nosso": não conta no painel
+    var q = new URLSearchParams(location.search);
+    if (q.get("eu") === "1") guardar(localStorage, "interno", "1");
+    interno = guardar(localStorage, "interno") === "1" || /^teste/.test(params.get("utm_source") || "");
+  } catch (e) {}
+  var ua = navigator.userAgent;
+  var aparelho = /iPhone|iPad/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : "Computador";
+  var navegador = /Instagram/.test(ua) ? "Instagram" : /FBAN|FBAV|FB_IAB/.test(ua) ? "Facebook" : /CriOS|Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "outro";
+
+  function mandarPainel() {
+    if (!C.supabaseUrl || !C.supabaseChave || local || !vid) return;
+    var e = video(), levar = fila_painel.splice(0, 80);
+    var p = { v: vid, pagina: pagina, visivel: !document.hidden, tocando: e.tocando && !document.hidden,
+      seg_max: e.max, seg_atual: e.atual, seg_assistidos: assistidos, aparelho: aparelho, navegador: navegador,
+      versao: C.video.versao, interno: interno, eventos: levar };
+    ["utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term"].forEach(function (k) { p[k] = params.get(k); });
+    var cab = { apikey: C.supabaseChave, "Content-Type": "application/json" };
+    if (C.supabaseChave.indexOf("eyJ") === 0) cab.Authorization = "Bearer " + C.supabaseChave;
+    var falhou = function () { fila_painel = levar.concat(fila_painel); };
+    try {
+      fetch(C.supabaseUrl + "/rest/v1/rpc/registrar", { method: "POST", keepalive: true, headers: cab, body: JSON.stringify({ p: p }) })
+        .then(function (r) { if (!r.ok) falhou(); }, falhou);
+    } catch (x) { falhou(); }
+  }
+  var tique = 0, ultimoPonto = 0;
+  setInterval(function () {
+    tique++;
+    var e = video(), andou = e.tocando && e.atual !== ultimoPonto; ultimoPonto = e.atual;
+    if (andou && !document.hidden) { assistidos++; guardar(sessionStorage, "vistos", assistidos); }
+    if (tique === 1 || (tique % 10 === 0 && !document.hidden)) mandarPainel();
+  }, 1000);
+  document.addEventListener("visibilitychange", mandarPainel);
+  addEventListener("pagehide", mandarPainel);
+
   window.irParaCheckout = function (a, url, nome) {
     a.href = comUtm(url);
     a.addEventListener("click", function () {
       try { sessionStorage.setItem("cko", "1"); } catch (e) {}
       clarity("upgrade", nome);          // prioriza a gravação de quem clicou
-      clarity("event", nome);
+      evento(nome);
+      mandarPainel();
       pixelEvento("track", "InitiateCheckout");
     });
   };

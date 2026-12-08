@@ -33,5 +33,9 @@ window.CFG = {
   // RASTREAMENTO
   metrito: "MTC-N7AKTKW",        // container da Metrito (Trackeamento). Ligado na AttractPay em 07/12
   pixel: "1157887523904786",     // "PIXEL X1 - AUTOMATICO", o mesmo cadastrado na Metrito
-  clarity: "zn5377g66u"
+  clarity: "zn5377g66u",
+
+  // PAINEL PRÓPRIO (Supabase). A chave aqui é a pública ("publishable"): só deixa registrar visita.
+  supabaseUrl: "https://aawinycburlrawwrfndm.supabase.co",
+  supabaseChave: "sb_publishable_zcz9aQXhApWWXKxXGWh3dA_AlPFwQ08"
 };
