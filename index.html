@@ -29,7 +29,7 @@ h1 mark{background:#dff3e4;color:#15923c;border-radius:5px;padding:0 6px;-webkit
 .barra{position:absolute;left:0;right:0;bottom:0;height:7px;background:rgba(255,255,255,.25);pointer-events:none}
 .barra i{display:block;height:100%;width:0;background:#22b14c}
 .oculto{display:none!important}
-.area-cta{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 16px 6px;animation:sobe .5s ease}
+.area-cta{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding:16px 0 6px;scroll-margin-bottom:14px;animation:sobe .5s ease}
 @keyframes sobe{from{opacity:0;transform:translateY(16px)}}
 .cta{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:560px;padding:18px 18px;border-radius:18px;background:linear-gradient(100deg,#34e05f,#16a342);color:#fff;font-weight:800;font-size:15px;line-height:1.3;text-align:center;text-decoration:none;text-transform:uppercase;box-shadow:0 5px 0 #0e7a30,0 14px 28px rgba(22,163,66,.28)}
 .cta b{flex:none;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:17px}
@@ -57,6 +57,22 @@ h1 mark{background:#dff3e4;color:#15923c;border-radius:5px;padding:0 6px;-webkit
 .falta{background:#fff3cd;border-radius:4px;padding:0 4px;color:#6b5200}
 .player .quadro{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .camada,.barra{z-index:2}
+/* tamanho enxuto (08/12): título, vídeo e detalhe cabem na tela */
+.hero{padding-top:14px}
+h1{max-width:290px;font-size:clamp(18px,4.8vw,21px);line-height:1.22;text-wrap:wrap}
+h1 mark{white-space:nowrap}
+.traco{margin:10px auto}
+.sub{max-width:none;font-size:clamp(10px,3vw,12px);line-height:1.4;white-space:nowrap}
+.player{margin-top:16px;max-width:300px;width:78vw;width:max(210px,min(78vw,300px,calc((100vh - 270px)*.5625)));width:max(210px,min(78vw,300px,calc((100svh - 270px)*.5625)))}
+.play{width:78px;height:78px;box-shadow:0 0 0 5px rgba(255,255,255,.9),0 8px 22px rgba(0,0,0,.45)}
+.play svg{width:32px;height:32px;margin-left:5px}
+.faixa{font-size:12px;padding:8px 14px;white-space:nowrap}
+.retomar p{font-size:16px;text-align:center}
+.retomar button{width:min(220px,86%)}
+.area-cta{padding-top:14px}
+.cta{max-width:320px;padding:14px;font-size:13px;border-radius:14px}
+.mini{max-width:320px}
+.detalhe{max-width:420px;margin-top:10px;font-size:12px}
 </style>
 <link rel="preload" as="image" href="video/capa-curta.webp" fetchpriority="high">
 <script defer src="assets/config.js"></script>
@@ -66,9 +82,9 @@ h1 mark{background:#dff3e4;color:#15923c;border-radius:5px;padding:0 6px;-webkit
 <body>
 
 <section class="hero">
-  <h1>Revelei como qualquer pessoa pode usar I.A para <mark>vender na internet pelo celular</mark> sem precisar aparecer.</h1>
+  <h1>Revelei como qualquer pessoa pode usar I.A para colocar de<br><mark>R$320 a R$1129 por dia</mark><br>100% no automático.</h1>
   <div class="traco"></div>
-  <p class="sub">Comece a montar a sua fonte de renda com I.A, mesmo sem experiência e sem criar um produto.</p>
+  <p class="sub">Crie uma fonte de renda principal já nas próximas<br>48h sem aparecer e sem produzir conteúdo.</p>
 
   <div class="player" id="player">
     <video id="vsl" playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate" oncontextmenu="return false"></video>
@@ -85,13 +101,13 @@ h1 mark{background:#dff3e4;color:#15923c;border-radius:5px;padding:0 6px;-webkit
     <div class="barra"><i id="barra"></i></div>
   </div>
 
-  <p class="detalhe"><strong>Detalhe:</strong> Mesmo que esteja começando do zero, ou que já tenha tentado outros métodos. Não é aposta, não é trader, não é programação, e você não precisa aparecer…</p>
-</section>
+  <div class="area-cta oculto" id="areaCta">
+    <a class="cta" id="cta" href="#"><span>Quero garantir minha vaga por 12x de R$ 20,59</span><b>→</b></a>
+    <p class="mini">ou R$ 199 à vista no Pix ou cartão · 7 dias para pedir reembolso</p>
+  </div>
 
-<div class="area-cta oculto" id="areaCta">
-  <a class="cta" id="cta" href="#"><span>Quero garantir minha vaga por 12x de R$ 20,59</span><b>→</b></a>
-  <p class="mini">ou R$ 199 à vista no Pix ou cartão · 7 dias para pedir reembolso</p>
-</div>
+  <p class="detalhe"><strong>Detalhe:</strong> Mesmo que esteja começando do zero, não é curso de vender curso, não é dropshipping, Não é aposta...</p>
+</section>
 
 <div class="respiro"></div>
 <footer class="rodape">

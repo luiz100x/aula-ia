@@ -13,7 +13,7 @@ window.CFG = {
   },
 
   // SEGUNDOS DO VÍDEO. VSL curta (08/12). Trocou o vídeo, confira de novo.
-  botaoNoSegundo: 515,           // 8:35, junto com o preço (pedido do Luiz em 08/12)
+  botaoNoSegundo: 509,           // 8:29, ele diz "clicar no botão aqui abaixo" (pedido do Luiz em 08/12)
   precoNoSegundo: 515,           // 8:35, ele diz "apenas o valor de R$ 199"
   // 1:38 depoimentos, 3:00 história, 4:21 virada, 5:16 método, 6:41 demonstração,
   // 8:04 treinamento, 8:30 oferta, 9:02 dúvidas, 9:53 fechamento
@@ -34,6 +34,9 @@ window.CFG = {
   // RASTREAMENTO
   metrito: "MTC-N7AKTKW",        // container da Metrito (Trackeamento). Ligado na AttractPay em 07/12
   pixel: "1713306610422881",     // "VSL Afiliado Luiz100x", só desta VSL (conta 02 - Escala). Cadastrar na Metrito
+  // Pixels que a Metrito liga no site mas que NÃO são desta página (08/12, pedido do Luiz).
+  // 1157887523904786 = "PIXEL X1 - AUTOMATICO", do funil de WhatsApp. Para voltar a usar: deixar a lista vazia [].
+  pixelsBloqueados: ["1157887523904786"],
   clarity: "zn5377g66u",
 
   // PAINEL PRÓPRIO (Supabase). A chave aqui é a pública ("publishable"): só deixa registrar visita.

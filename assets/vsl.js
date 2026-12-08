@@ -32,6 +32,8 @@
     area.classList.remove("oculto");
     gravar("_botao", "1");
     evento("vsl_botao_apareceu"); marcaPixel("VSL_Botao");
+    // com o vídeo rodando, desce a tela só o necessário para o botão aparecer
+    if (!v.paused) area.scrollIntoView({ behavior: "smooth", block: "end" });
     if ("IntersectionObserver" in window) {
       var o = new IntersectionObserver(function (x) {
         if (x[0].isIntersecting) { evento("cta_visto"); o.disconnect(); }

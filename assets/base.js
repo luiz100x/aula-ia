@@ -20,6 +20,26 @@
     return u.toString();
   };
 
+  // --- Pixel do Meta: a base é criada aqui, ANTES da Metrito, para barrar os pixels de outro funil
+  //     (CFG.pixelsBloqueados). A Metrito usa esta mesma base quando já existe. Vale só para o navegador. ---
+  var metritoLigou = false;
+  if (C.pixel && !local && !window.fbq) {
+    !(function () {
+      var n = window.fbq = function () {
+        var acao = arguments[0], id = String(arguments[1]);
+        if (/^(init|trackSingle|trackSingleCustom)$/.test(acao) && (C.pixelsBloqueados || []).indexOf(id) > -1) return;
+        if (acao === "init" && id === C.pixel) metritoLigou = true;
+        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+      };
+      window._fbq = window._fbq || n;
+      n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
+      n.disablePushState = true;   // o "voltar" da página mexe no histórico: sem isto o PageView conta de novo
+      var s = document.createElement("script");
+      s.async = true; s.src = "https://connect.facebook.net/en_US/fbevents.js";
+      document.head.appendChild(s);
+    })();
+  }
+
   // --- Metrito (código oficial do painel; Trackeamento > Site) ---
   if (C.metrito && !local) {
     !(function(t,r,a,c,k,i,n,g){
@@ -54,18 +74,19 @@
   };
   function ligar() {
     var ja = false;
-    try { ja = fbq.getState().pixels.some(function (x) { return x.id === C.pixel; }); } catch (e) {}
+    try { ja = metritoLigou || fbq.getState().pixels.some(function (x) { return x.id === C.pixel; }); } catch (e) {}
     if (!ja) { fbq("init", C.pixel); fbq("trackSingle", C.pixel, "PageView"); }
     pronto = true;
     fila.splice(0).forEach(function (x) { enviar(x[0], x[1]); });
   }
   if (C.pixel && !local) {
+    // espera a Metrito ligar o nosso pixel; se ela não ligar em 8 s, ligamos nós
     var voltas = 0, espera = setInterval(function () {
       voltas++;
-      if (window.fbq && window.fbq.getState) { clearInterval(espera); return setTimeout(ligar, 1000); }
-      if (voltas < 10) return;
+      var carregou = window.fbq && window.fbq.getState;
+      if (carregou && metritoLigou) { clearInterval(espera); return setTimeout(ligar, 1000); }
+      if (voltas < 16) return;
       clearInterval(espera);
-      !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
       ligar();
     }, 500);
   }
