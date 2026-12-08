@@ -6,17 +6,17 @@ window.CFG = {
   // 1) coloque o arquivo em video/ (ou use o link .mp4 de um serviço de vídeo)
   // 2) troque "src", mude o "versao" e ajuste os segundos abaixo
   video: {
-    src: "video/vsl-v3b.mp4", // cópia leve (720x1280) da VSL-v3b, 16:15 (anteriores guardadas em video/)
-    capa: "video/capa-vsl3.webp",
-    versao: "vsl3b"                    // mudou o vídeo, mude este nome (zera o "continuar assistindo")
+    src: "video/vsl-curta.mp4", // cópia leve (720x1280) da VSL curta, 10:15
+    capa: "video/capa-curta.webp",
+    versao: "vsl-curta"                // mudou o vídeo, mude este nome (zera o "continuar assistindo")
   },
 
-  // SEGUNDOS DO VÍDEO. VSL-v3b: a v3 com o começo consertado, tudo 7 s depois (08/12). Trocou o vídeo, confira de novo.
-  botaoNoSegundo: 754,           // 12:34, primeira vez que ele manda "clicar no botão aqui abaixo"
-  precoNoSegundo: 776,           // 12:56, quando o Luiz fala os 199
-  // 2:45 depoimentos, 4:10 história, 6:32 virada, 7:51 método, 10:13 demonstração da IA,
-  // 11:37 treinamento, 12:39 oferta, 13:59 dúvidas, 15:13 fechamento
-  marcas: [165, 250, 392, 471, 613, 697, 759, 839, 913],
+  // SEGUNDOS DO VÍDEO. VSL curta (08/12). Trocou o vídeo, confira de novo.
+  botaoNoSegundo: 515,           // 8:35, junto com o preço (pedido do Luiz em 08/12)
+  precoNoSegundo: 515,           // 8:35, ele diz "apenas o valor de R$ 199"
+  // 1:38 depoimentos, 3:00 história, 4:21 virada, 5:16 método, 6:41 demonstração,
+  // 8:04 treinamento, 8:30 oferta, 9:02 dúvidas, 9:53 fechamento
+  marcas: [98, 180, 261, 316, 401, 484, 510, 542, 593],
 
   // CHECKOUT (AttractPay, link de afiliado do Luiz)
   checkout: "https://checkout.attractpay.com.br/afilia-199?affiliate=-UjBsB2FKU",
@@ -32,7 +32,7 @@ window.CFG = {
 
   // RASTREAMENTO
   metrito: "MTC-N7AKTKW",        // container da Metrito (Trackeamento). Ligado na AttractPay em 07/12
-  pixel: "1157887523904786",     // "PIXEL X1 - AUTOMATICO", o mesmo cadastrado na Metrito
+  pixel: "1713306610422881",     // "VSL Afiliado Luiz100x", só desta VSL (conta 02 - Escala). Cadastrar na Metrito
   clarity: "zn5377g66u",
 
   // PAINEL PRÓPRIO (Supabase). A chave aqui é a pública ("publishable"): só deixa registrar visita.

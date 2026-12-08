@@ -42,26 +42,31 @@
     document.head.appendChild(s);
   }
 
-  // --- Pixel do Meta. A Metrito já injeta o pixel dela no site; só instalamos o nosso
-  //     se em 5 segundos ele não apareceu, para não contar tudo em dobro. ---
-  var fila = [];
+  // --- Pixel do Meta (o próprio da VSL). A Metrito injeta os pixels dela; o nosso só é ligado
+  //     aqui se ainda não estiver ligado, para não contar em dobro. Os nossos eventos vão só
+  //     para o nosso pixel (trackSingle), sem sujar o pixel de outro funil. ---
+  var fila = [], pronto = false;
+  function enviar(tipo, nome) {
+    fbq(tipo === "trackCustom" ? "trackSingleCustom" : "trackSingle", C.pixel, nome);
+  }
   window.pixelEvento = function (tipo, nome) {
-    if (window.fbq) fbq(tipo, nome); else fila.push([tipo, nome]);
+    if (pronto) enviar(tipo, nome); else fila.push([tipo, nome]);
   };
-  function soltarFila() {
-    if (!window.fbq) return false;
-    fila.splice(0).forEach(function (x) { fbq(x[0], x[1]); });
-    return true;
+  function ligar() {
+    var ja = false;
+    try { ja = fbq.getState().pixels.some(function (x) { return x.id === C.pixel; }); } catch (e) {}
+    if (!ja) { fbq("init", C.pixel); fbq("trackSingle", C.pixel, "PageView"); }
+    pronto = true;
+    fila.splice(0).forEach(function (x) { enviar(x[0], x[1]); });
   }
   if (C.pixel && !local) {
     var voltas = 0, espera = setInterval(function () {
       voltas++;
-      if (soltarFila()) return clearInterval(espera);
+      if (window.fbq && window.fbq.getState) { clearInterval(espera); return setTimeout(ligar, 1000); }
       if (voltas < 10) return;
       clearInterval(espera);
       !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
-      fbq("init", C.pixel); fbq("track", "PageView");
-      soltarFila();
+      ligar();
     }, 500);
   }
 
