@@ -18,6 +18,11 @@
   v.preload = "none";
   v.poster = C.video.capa;
   v.src = C.video.src;
+  // velocidade de exibição: os segundos do botão e das marcas continuam sendo os do vídeo
+  var vel = C.video.velocidade || 1;
+  function acelerar() { v.preservesPitch = v.webkitPreservesPitch = true; v.defaultPlaybackRate = vel; if (v.playbackRate !== vel) v.playbackRate = vel; }
+  acelerar();
+  ["loadedmetadata", "play", "playing", "ratechange"].forEach(function (e) { v.addEventListener(e, acelerar); });
   function adiantar() { if (v.paused && v.readyState === 0) { v.preload = "metadata"; v.load(); } }
   if (document.readyState === "complete") adiantar(); else addEventListener("load", adiantar);
   irParaCheckout($("cta"), C.checkout, "cta_clique");

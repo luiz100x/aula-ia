@@ -8,6 +8,7 @@ window.CFG = {
   video: {
     src: "video/vsl-curta.mp4", // cópia leve (720x1280) da VSL curta, 10:15
     capa: "video/capa-curta.webp",
+    velocidade: 1.3,                   // acelera no navegador, sem refazer o vídeo (voz sem afinar). 1 = normal
     versao: "vsl-curta"                // mudou o vídeo, mude este nome (zera o "continuar assistindo")
   },
 
