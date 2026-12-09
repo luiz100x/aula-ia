@@ -82,6 +82,7 @@ fbq('track','ViewContent',{content_name:'Corolla GR-Sport 2025'});
     a.addEventListener("click",function(ev){
       ev.preventDefault();
       try{fbq("track","Lead",{content_name:"Corolla GR-Sport 2025"});}catch(e){}
+      try{fbq("track","InitiateCheckout",{content_name:"Corolla GR-Sport 2025",value:154900,currency:"BRL"});}catch(e){}
       try{clarity("event","clicou_whatsapp");}catch(e){}
       setTimeout(function(){window.location.href=url;},350);
     });
