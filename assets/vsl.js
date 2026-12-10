@@ -9,7 +9,7 @@
   function ler(k) { try { return localStorage.getItem(K + k); } catch (e) { return null; } }
   function gravar(k, x) { try { localStorage.setItem(K + k, x); } catch (e) {} }
 
-  var salvo = +ler("_pos") || 0, maximo = salvo, ultimoSalvo = 0, travar = false, marcado = {}, ultimoMinuto = 0;
+  var mudo = false, salvo = +ler("_pos") || 0, maximo = salvo, ultimoSalvo = 0, travar = false, marcado = {}, ultimoMinuto = 0;
 
   // o painel pergunta aqui em que ponto a pessoa está
   window.estadoVideo = function () { return { max: maximo, atual: v.currentTime || 0, tocando: !v.paused && !v.ended }; };
@@ -44,6 +44,7 @@
   if (preview || ler("_botao")) mostrarBotao();
 
   function tocar(de) {
+    mudo = false; capa.classList.remove("mudo");
     capa.hidden = true; retomar.hidden = true; $("quadro").hidden = true;
     travar = false;
     if (de !== undefined) {
@@ -57,23 +58,42 @@
   }
 
   if (salvo > 15 && !pularPara) { capa.hidden = true; retomar.hidden = false; evento("retomar_visto"); }
+  else if (!preview && !pularPara) {
+    // 10/12: 77% não davam play. O vídeo começa sozinho, sem som, com a faixa "toque para ouvir".
+    var iconeSom = '<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+    var iconePlay = capa.querySelector(".play").innerHTML;
+    v.muted = true; v.setAttribute("muted", ""); v.preload = "auto";
+    var faixa = capa.querySelector(".faixa"), textoFaixa = faixa.innerHTML;
+    mudo = true;   // antes do play: o aviso "playing" chega antes da promessa
+    capa.classList.add("mudo");
+    capa.querySelector(".play").innerHTML = iconeSom;
+    faixa.innerHTML = "Seu vídeo já começou<br>Toque para ouvir";
+    var tentativa = v.play();
+    if (tentativa) tentativa.then(function () { evento("vsl_auto_mudo"); }).catch(function () {
+      // o navegador barrou: volta para a capa normal com o botão de play
+      mudo = false; v.muted = false; v.removeAttribute("muted");
+      capa.classList.remove("mudo"); capa.hidden = false; $("quadro").hidden = false;
+      capa.querySelector(".play").innerHTML = iconePlay; faixa.innerHTML = textoFaixa;
+    });
+  }
 
   $("player").addEventListener("click", function (e) {
     evento("toque_player");
     if (e.target.id === "continuar") { evento("retomar_continuou"); return tocar(salvo); }
     if (e.target.id === "inicio") { evento("retomar_do_inicio"); maximo = 0; salvo = 0; return tocar(0); }
     if (!retomar.hidden) return;
+    if (mudo) { evento("vsl_som_ligado"); capa.querySelector(".play").innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg>'; return tocar(0); }
     if (!capa.hidden) return tocar(pularPara && v.currentTime < 1 ? pularPara : undefined);
     if (v.paused) tocar(); else { v.pause(); }
   });
 
   v.addEventListener("pause", function () {
-    if (v.ended) return;
+    if (v.ended || mudo) return;
     evento("vsl_pausou");
     capa.hidden = false;
     capa.querySelector(".faixa").textContent = "Toque para continuar";
   });
-  v.addEventListener("playing", function () { capa.hidden = true; $("quadro").hidden = true; evento("vsl_play"); marcaPixel1(); });
+  v.addEventListener("playing", function () { if (mudo) { $("quadro").hidden = true; return; } capa.hidden = true; $("quadro").hidden = true; evento("vsl_play"); marcaPixel1(); });
   var pixelPlay = 0;
   function marcaPixel1() { if (!pixelPlay++) marcaPixel("VSL_Play"); }
   v.addEventListener("waiting", function () { if (v.currentTime > 1 && !v.seeking) evento("vsl_travou"); });
@@ -86,7 +106,7 @@
 
   v.addEventListener("timeupdate", function () {
     var t = v.currentTime, d = v.duration || 0;
-    if (v.seeking || !d) return;
+    if (v.seeking || !d || mudo) return;
     if (t > maximo + 2 && !pularPara) return;
     maximo = Math.max(maximo, t);
     barra.style.width = (100 * t / d) + "%";
