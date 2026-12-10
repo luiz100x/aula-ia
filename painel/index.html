@@ -116,16 +116,16 @@ td:first-child,th:first-child{text-align:left}
   function curva(c, play) {
     c = c.filter(function (d) { return d.s <= V().fim; });   // o gráfico termina onde o vídeo termina
     if (!play) { $("curva").innerHTML = "<small>Ninguém deu play neste período.</small>"; $("furo").textContent = $("dica").textContent = ""; return; }
-    var W = $("curva").clientWidth || 800, H = 220, e = 36, b = 22, t = 8, fim = c[c.length - 1].s;
-    var x = function (s) { return e + (W - e - 8) * s / fim; }, y = function (p) { return t + (H - t - b) * (1 - p / 100); };
+    var W = $("curva").clientWidth || 800, H = 220, e = 36, b = 22, tp = 8, fim = c[c.length - 1].s;
+    var x = function (s) { return e + (W - e - 8) * s / fim; }, y = function (p) { return tp + (H - tp - b) * (1 - p / 100); };
     var pts = c.map(function (d) { return [d.s, 100 * d.n / play]; });
     var linha = pts.map(function (p, i) { return (i ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1); }).join("");
     var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Retenção do vídeo">';
     [0, 25, 50, 75, 100].forEach(function (p) { svg += '<line x1="' + e + '" x2="' + (W - 8) + '" y1="' + y(p) + '" y2="' + y(p) + '" stroke="var(--linha)"/><text x="0" y="' + (y(p) + 4) + '">' + p + "%</text>"; });
     for (var rs = 0; rs * VEL <= fim; rs += 60) svg += '<text x="' + x(rs * VEL) + '" y="' + (H - 6) + '" text-anchor="middle">' + mmss(rs) + "</text>";
-    [[V().botao, "botão " + t(V().botao)]].forEach(function (m) { svg += '<line x1="' + x(m[0]) + '" x2="' + x(m[0]) + '" y1="' + t + '" y2="' + (H - b) + '" stroke="var(--fraca)" stroke-dasharray="4 4"/><text x="' + (x(m[0]) + 4) + '" y="' + (t + 12) + '">' + m[1] + "</text>"; });
+    [[V().botao, "botão " + t(V().botao)]].forEach(function (m) { svg += '<line x1="' + x(m[0]) + '" x2="' + x(m[0]) + '" y1="' + tp + '" y2="' + (H - b) + '" stroke="var(--fraca)" stroke-dasharray="4 4"/><text x="' + (x(m[0]) + 4) + '" y="' + (tp + 12) + '">' + m[1] + "</text>"; });
     svg += '<path d="' + linha + "L" + x(fim) + " " + y(0) + "L" + e + " " + y(0) + 'Z" fill="var(--serie)" opacity=".1"/><path d="' + linha + '" fill="none" stroke="var(--serie)" stroke-width="2"/>';
-    svg += '<line id="mira" y1="' + t + '" y2="' + (H - b) + '" stroke="var(--tinta)" opacity="0"/></svg>';
+    svg += '<line id="mira" y1="' + tp + '" y2="' + (H - b) + '" stroke="var(--tinta)" opacity="0"/></svg>';
     $("curva").innerHTML = svg;
     var el = $("curva").firstChild;
     el.onpointermove = el.onpointerdown = function (ev) {
